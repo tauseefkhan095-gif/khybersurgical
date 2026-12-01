@@ -321,10 +321,13 @@
         const errors = {};
         if (data.name.length < 2 || data.name.length > 100) errors.name=t.contact.nameError;
         if (data.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email=t.contact.emailError;
-        if (!['IN','IQ','IR','TR','AE','OTHER'].includes(data.country)) errors.country=t.contact.countryError;
+        const digits=data.phone.replace(/\D/g,'');
+        if (digits.length < 7 || digits.length > 15 || !/^[+\d\s().\-\/]+$/.test(data.phone)) errors.phone=t.contact.phoneError;
+        const countryOption=[...field('country').options].find(o=>o.value&&o.value===data.country);
+        if (!countryOption) errors.country=t.contact.countryError;
         if (data.message.length < 10 || data.message.length > 4000) errors.message=t.contact.messageError;
         if (!data.consent) errors.consent=t.contact.consentError;
-        ['name','email','country','message','consent'].forEach(key=>fieldError(key,errors[key]||''));
+        ['name','email','phone','country','message','consent'].forEach(key=>fieldError(key,errors[key]||''));
         if (Object.keys(errors).length) {
           result.hidden=false;result.textContent=t.contact.invalid;result.classList.remove('success');
           form.elements.namedItem(Object.keys(errors)[0]).focus();
@@ -336,7 +339,8 @@
         const product = productById(data.product);
         const productName = product?.name || t.common.general;
         const optionName = variantName(product, data.variant);
-        const countryName = t.contact.countries?.[data.country] || data.country;
+        const countryOpt = [...field('country').options].find(o=>o.value===data.country);
+        const countryName = countryOpt ? (countryOpt.dataset.en && countryOpt.dataset.en!==countryOpt.text ? `${countryOpt.text} (${countryOpt.dataset.en})` : countryOpt.text) : data.country;
         // Plain-text copy of the enquiry, used for the WhatsApp / email fallback when online delivery is not possible.
         const summary = [`${t.common.enquire}: ${productName}${optionName?` (${optionName})`:''}`, data.quantity?`${t.contact.quantity}: ${data.quantity}`:'', `${t.contact.country}: ${countryName}`, '', data.message, '', `${data.name} · ${data.email}${data.phone?` · ${data.phone}`:''}${data.organisation?` · ${data.organisation}`:''}`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
         const fallback = text => {
