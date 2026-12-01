@@ -612,3 +612,37 @@ html[dir=rtl] .variant-table thead th{letter-spacing:0;font-size:13px}
  .hero h1 em{background:linear-gradient(95deg,#1a5cff 10%,#0891c7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-block-end:.06em}
 }
 .site-footer{background:linear-gradient(160deg,#06152b 0%,#0b2545 55%,#0f2f63 100%)}
+
+/* Contact page: form first (compact, multi-column), details below */
+.contact-section{grid-template-columns:1fr;gap:40px}
+.contact-intro{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.contact-direct{margin:0;padding:28px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.contact-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.contact-card strong{word-break:normal;overflow-wrap:anywhere;font-size:17px}
+.contact-advice ul{display:grid;gap:2px}
+.contact-form-card{padding:32px 36px}
+.contact-form-card>.required-note{margin-block-end:18px}
+@media (min-width:1000px){
+ #contact-form .form-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px}
+ #contact-form .field:has(#quantity){grid-column:span 1}
+ #contact-form .variant-field[hidden]~.field:has(#quantity){grid-column:span 2}
+ #contact-form .field textarea{min-height:104px}
+ #contact-form .consent-wrap{grid-column:1/4;align-self:center}
+ #contact-form .form-actions{grid-column:4}
+ #contact-form .form-actions .button{width:100%}
+}
+@media (max-width:999px){.contact-intro{grid-template-columns:1fr}}
+@media (max-width:560px){.contact-cards{grid-template-columns:1fr}.contact-direct{padding:22px}.contact-form-card{padding:24px 20px}}
+#contact-form textarea#message{height:112px;min-height:96px}
+.contact-card strong{font-size:16px}
+@media (min-width:480px) and (max-width:999px){
+ #contact-form .form-grid{grid-template-columns:1fr 1fr}
+ #contact-form .field:has(#name),#contact-form .field:has(#email),#contact-form .field:has(#quantity){grid-column:1/-1}
+ #contact-form .variant-field:not([hidden])~.field:has(#quantity){grid-column:span 1}
+}
+@media (max-width:479px){
+ #contact-form .form-grid{grid-template-columns:1fr 1fr;gap:14px 12px}
+ #contact-form .field:has(#name),#contact-form .field:has(#email),#contact-form .field:has(#organisation),#contact-form .field:has(#quantity),#contact-form .field:has(#message),#contact-form .consent-wrap,#contact-form .form-actions,#contact-form .form-result{grid-column:1/-1}
+ #contact-form .field select{padding-inline:10px;font-size:15px}
+}
+@media (max-width:479px){#contact-form .form-grid:has(.variant-field[hidden]) .field:has(#product){grid-column:1/-1}}

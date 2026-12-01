@@ -356,6 +356,8 @@
         submit.querySelector('span').textContent=t.contact.sending;
         form.setAttribute('aria-busy','true');
         result.hidden=true;
+        // Free email relays can be slow; reassure the visitor instead of looking stuck.
+        const slowNote=setTimeout(()=>{ if(t.contact.stillSending) submit.querySelector('span').textContent=t.contact.stillSending; },6000);
         try {
           let body;
           const fields = {
@@ -374,7 +376,7 @@
           } else body = data;
           const response = await fetch(config.contactEndpoint || '/api/contact',{
             method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),
-            signal:AbortSignal.any([signal,AbortSignal.timeout(18000)])
+            signal:AbortSignal.any([signal,AbortSignal.timeout(60000)])
           });
           const payload = await response.json().catch(()=>({}));
           const accepted = relay ? (response.ok && (payload.success===true||payload.success==='true')) : (response.ok && payload.ok===true && Boolean(payload.id));
@@ -394,6 +396,7 @@
         } catch(error) {
           if (!signal.aborted) { console.warn('Enquiry delivery error', error); fallback(error instanceof Error && [t.contact.error,t.contact.inboxPending,t.contact.rateError,t.contact.securityError,t.contact.previewResult].includes(error.message)?error.message:t.contact.error); }
         } finally {
+          clearTimeout(slowNote);
           if (!signal.aborted) {
             submit.disabled=false;submit.querySelector('span').textContent=t.contact.send;
             form.removeAttribute('aria-busy');turnstileToken='';
