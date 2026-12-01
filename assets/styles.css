@@ -443,3 +443,172 @@ html[dir=rtl] .placeholder-badge{letter-spacing:0}
 }
 
 @media(max-width:1080px){.desktop-nav,.header-cta{display:none}.menu-toggle{display:inline-flex}.header-inner{justify-content:space-between}}
+
+/* ===== V2: product variants (sizes, gauges, colours) ===== */
+/* Focus ring: navy outline + white halo reads on white, blue and navy surfaces (amber was below 3:1). */
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;box-shadow:0 0 0 5px #fff}
+.site-footer a:focus-visible,.contact-bar a:focus-visible,.cta-section a:focus-visible,.page-banner a:focus-visible{outline-color:#fff;box-shadow:0 0 0 5px var(--navy)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #0b25452e;flex-shrink:0}
+.swatch-light{box-shadow:inset 0 0 0 1.5px #9aa8bd}
+.swatch-lg{width:20px;height:20px}
+/* cards */
+.product-option-count{position:absolute;inset-block-start:14px;inset-inline-end:14px;z-index:1;font-size:12px;font-weight:600;color:var(--blue-dark);background:var(--blue-soft);border:1px solid #cfdefc;padding:4px 10px;border-radius:20px}
+.variant-chips{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.variant-chips a{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--navy);line-height:1.3;transition:border-color .2s,background .2s}
+.variant-chips a:hover{border-color:var(--blue);background:var(--blue-tint);color:var(--blue-dark)}
+.variant-more a{background:var(--surface);color:var(--muted);font-weight:500}
+.category-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.category-grid .category-card-text{padding:18px 18px 20px}.category-grid .category-card h3{font-size:19px}.category-grid .category-card p{font-size:14px}
+.category-grid .category-items li{font-size:12px;padding:3px 8px}
+.category-grid .category-count{font-size:11px;padding:5px 9px}
+/* detail: picker */
+.variant-picker{margin:0 0 24px;padding:0;border:0;min-width:0}
+.variant-picker legend{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:0;margin-block-end:12px;font-family:var(--display);font-weight:700;font-size:18px;color:var(--ink)}
+.variant-picker legend small{font-family:var(--font);font-size:13px;font-weight:500;color:var(--muted)}
+.variant-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.variant-option{position:relative;display:block;cursor:pointer}
+.variant-option input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.variant-face{display:flex;align-items:center;gap:10px;height:100%;min-height:52px;padding:9px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fff;transition:border-color .15s,background .15s,box-shadow .15s}
+.variant-text{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.variant-text strong{font-size:15px;color:var(--navy)}.variant-text small{font-size:12px;color:var(--muted)}
+.variant-option:hover .variant-face{border-color:#9db8ec}
+.variant-option input:checked+.variant-face{border-color:var(--blue);background:var(--blue-tint);box-shadow:0 0 0 1px var(--blue)}
+.variant-option input:focus-visible+.variant-face{outline:3px solid var(--navy);outline-offset:2px}
+.variant-selected{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-block-start:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.variant-selected strong{color:var(--navy);font-size:15px}
+.variant-selected-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green-dark)}.variant-selected-tag .icon{width:15px;height:15px}
+html[dir=rtl] .variant-selected-tag{letter-spacing:0}
+/* detail: table */
+.variant-table-wrap{margin-block-start:56px}
+.variant-table-wrap .section-heading{margin-block-end:18px}.variant-table-wrap .section-heading h2{font-size:clamp(24px,2.4vw,32px)}.variant-table-wrap .section-heading>p{font-size:15px;max-width:520px}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.variant-table{width:100%;border-collapse:collapse;font-size:15px;min-width:620px}
+.variant-table th,.variant-table td{padding:13px 18px;text-align:start;border-block-end:1px solid var(--line);vertical-align:middle}
+.variant-table thead th{background:var(--surface);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+html[dir=rtl] .variant-table thead th{letter-spacing:0;font-size:13px}
+.variant-table tbody th{font-weight:700;color:var(--navy);white-space:nowrap}.variant-table tbody th .swatch{margin-inline-end:10px;vertical-align:-1px}
+.variant-table td{color:var(--muted)}
+.variant-table tbody tr:last-child>*{border-block-end:0}
+.variant-table tbody tr.is-selected{background:var(--blue-tint)}
+.variant-table tbody tr.is-selected th{box-shadow:inset 3px 0 0 var(--blue)}html[dir=rtl] .variant-table tbody tr.is-selected th{box-shadow:inset -3px 0 0 var(--blue)}
+.variant-quote{text-align:end;white-space:nowrap}.variant-quote .button{min-height:38px;padding:6px 14px;font-size:14px}
+/* detail: copy + specs */
+.detail-info{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;margin-block-start:56px;align-items:start}
+.detail-info .detail-description:first-child{margin-block-start:0}
+.detail-info .detail-options{margin-block-start:0}.detail-info .detail-options h2{font-size:24px;margin-block-end:12px}
+.detail-info .options-table{grid-template-columns:1fr}
+.use-list{list-style:none;margin:0;padding:0}
+.use-list li{display:flex;gap:10px;align-items:flex-start;padding-block:9px;border-block-end:1px solid var(--line);font-size:16px;color:var(--ink)}
+.use-list .icon{width:19px;height:19px;color:var(--green);margin-block-start:3px}
+/* enquiry fallback */
+.form-fallback{margin-block-start:12px;padding-block-start:12px;border-block-start:1px solid #f2c9c3}
+.form-fallback p{color:var(--ink);font-weight:600;margin-block-end:10px}
+.form-result.success .form-fallback{display:none}
+/* calmer floating actions: icon-only WhatsApp and help on desktop, so they never cover forms or copy */
+.float-whatsapp{width:54px;padding:0;justify-content:center}.float-whatsapp span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.chat-launcher{width:54px;padding:0;justify-content:center;border-radius:50%}.chat-button-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:1280px){.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.detail-info{grid-template-columns:1fr;gap:32px}}
+@media(max-width:760px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.category-grid .category-card p,.category-grid .category-items{display:none}.variant-options{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.variant-table-wrap,.detail-info{margin-block-start:40px}}
+@media(max-width:480px){.category-grid{grid-template-columns:1fr 1fr}.category-grid .category-card-text{padding:12px}.category-grid .category-card h3{font-size:16px}}
+/* Phones: the options table becomes stacked rows (label + details, quote button at the side) */
+@media(max-width:700px){
+ .table-scroll{overflow:visible}
+ .variant-table{min-width:0;display:block}
+ .variant-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+ .variant-table tbody{display:block}
+ .variant-table tbody tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 16px;border-block-end:1px solid var(--line);align-items:center}
+ .variant-table tbody tr:last-child{border-block-end:0}
+ .variant-table th,.variant-table td{padding:0;border:0;grid-column:1}
+ .variant-table td{font-size:14px}.variant-table td.is-empty{display:none}
+ .variant-table .variant-quote{grid-column:2;grid-row:1/span 4;align-self:center}
+}
+/* Licences & registrations: a simple list, no document previews */
+.doc-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.doc-item{display:flex;gap:14px;align-items:flex-start;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.doc-item>.icon{width:40px;height:40px;padding:9px;border-radius:10px;background:var(--blue-soft);color:var(--blue);flex-shrink:0}
+.doc-item strong{display:block;font-size:16px;color:var(--navy);line-height:1.35}.doc-item small{display:block;margin-block-start:4px;font-size:13px;color:var(--muted)}
+@media(max-width:1000px){.doc-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.doc-list{grid-template-columns:1fr}}
+/* Trusted by: names-only marquee */
+.marquee{position:relative;overflow:hidden;border-block:1px solid var(--line);padding-block:18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{list-style:none;margin:0;padding:0;display:flex;width:max-content;animation:ks-marquee 32s linear infinite}
+.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+.client-name{display:flex;align-items:center;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.01em;color:var(--navy);padding-inline:28px}
+.client-name::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--sky);margin-inline-start:56px}
+@keyframes ks-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:620px){.client-name{font-size:18px;padding-inline:18px}.client-name::after{margin-inline-start:36px}.marquee-track{animation-duration:24s}}
+@media(prefers-reduced-motion:reduce){.marquee{-webkit-mask-image:none;mask-image:none}.marquee-track{animation:none;width:auto;flex-wrap:wrap;justify-content:center;row-gap:8px}.client-name[aria-hidden]{display:none}}
+/* Licences & registrations: a simple list, no document previews */
+.doc-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.doc-item{display:flex;gap:14px;align-items:flex-start;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.doc-item>.icon{width:40px;height:40px;padding:9px;border-radius:10px;background:var(--blue-soft);color:var(--blue);flex-shrink:0}
+.doc-item strong{display:block;font-size:16px;color:var(--navy);line-height:1.35}.doc-item small{display:block;margin-block-start:4px;font-size:13px;color:var(--muted)}
+@media(max-width:1000px){.doc-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.doc-list{grid-template-columns:1fr}}
+/* Trusted by: customer wordmark cards */
+.client-strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.client-card{display:flex;align-items:center;gap:12px;min-height:76px;padding:14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;transition:border-color .2s,box-shadow .2s}
+.client-card:hover{border-color:#b7caf0;box-shadow:var(--shadow-sm)}
+.client-mono{flex-shrink:0;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-.02em;color:#fff;background:var(--navy)}
+.client-tone-1 .client-mono{background:var(--blue)}.client-tone-2 .client-mono{background:var(--green-dark)}
+.client-text{min-width:0}.client-text strong{display:block;font-family:var(--display);font-size:14.5px;font-weight:700;line-height:1.25;color:var(--navy)}
+.client-text small{display:block;margin-block-start:3px;font-size:12px;line-height:1.35;color:var(--muted)}
+@media(max-width:1280px){.client-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.client-strip{grid-template-columns:1fr 1fr}.client-card{padding:12px;gap:10px}.client-mono{width:36px;height:36px;font-size:13px}}
+
+/* ================= Gradient theme =================
+   Built only from the brand navy + clinical blue, with a cool cyan lift.
+   Every text-bearing gradient keeps AA contrast for white text at both ends. */
+:root{
+ --cyan:#0aa5d8;
+ --g-deep:linear-gradient(125deg,#06152b 0%,#0b2545 34%,#123a7a 70%,#1a4fd6 100%);
+ --g-action:linear-gradient(135deg,#1a5cff 0%,#0f46d6 100%);
+ --g-action-hover:linear-gradient(135deg,#2f6bff 0%,#1a5cff 100%);
+ --g-soft:linear-gradient(135deg,#e8f0ff 0%,#eef6ff 55%,#e6f7fc 100%);
+ --g-surface:linear-gradient(180deg,#f5f8fc 0%,#fbfcfe 100%);
+ --g-accent:linear-gradient(90deg,#1a5cff 0%,#0aa5d8 100%);
+ --g-ring:linear-gradient(135deg,#1a5cff,#0aa5d8);
+}
+/* Actions */
+.button:not(.button-secondary):not(.button-light){background:var(--g-action);border-color:transparent;box-shadow:0 8px 22px #1a5cff33}
+.button:not(.button-secondary):not(.button-light):hover{background:var(--g-action-hover);box-shadow:0 12px 28px #1a5cff47}
+.mobile-bar-quote,.chat-message.user{background:var(--g-action)!important;border-color:transparent}
+.step-number,.chat-avatar{background:var(--g-ring)}
+/* Deep bands */
+.contact-bar{background:linear-gradient(90deg,#06152b 0%,#0b2545 50%,#123a7a 100%)}
+.about-band,.site-footer,.chat-header{background:var(--g-deep)}
+.page-banner,.cta-section{background:
+ radial-gradient(600px 300px at 100% 0%,#1a5cff59 0%,transparent 70%),
+ radial-gradient(500px 260px at 0% 100%,#0aa5d833 0%,transparent 70%),
+ var(--g-deep)}
+.site-footer{position:relative}
+.site-footer::before{content:'';position:absolute;inset-inline:0;inset-block-start:0;height:3px;background:var(--g-accent)}
+.mosaic-badge,.category-count,.filter-button.is-active,.chat-launcher{background:var(--g-deep);border-color:transparent}
+/* Hero */
+.hero-band{background:
+ radial-gradient(900px 420px at 92% -8%,#d6e4ff 0%,transparent 62%),
+ radial-gradient(700px 360px at -6% 10%,#e3f6fd 0%,transparent 60%),
+ linear-gradient(180deg,#f3f7ff 0%,#fff 100%)}
+.desktop-nav a[aria-current=page]::after,.pill-eyebrow>span{background:var(--g-accent)}
+@supports (-webkit-background-clip:text) or (background-clip:text){
+ .eyebrow:not(.light){background:var(--g-accent);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+}
+/* Soft surfaces */
+.featured-band,.why-band,.help-band,.cert-band{background:var(--g-surface)}
+.benefit>.icon,.why-card>.icon,.contact-card>.icon,.contact-strip-card>.icon,.doc-item>.icon,.stat-grid .stat-text .icon,.avatar,.about-intro .story-mark{background:var(--g-soft);box-shadow:inset 0 0 0 1px #d3e2fb}
+.spec-note,.contact-advice,.about-intro .story-surface{background:var(--g-soft)}
+.variant-option input:checked+.variant-face,.variant-table tbody tr.is-selected{background:linear-gradient(135deg,#eef4ff,#f2fafe)}
+/* Cards: gradient edge on hover */
+.product-card,.category-card,.why-card{position:relative}
+.product-card::after,.category-card::after,.why-card::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--g-ring);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s;pointer-events:none}
+.product-card:hover::after,.category-card:hover::after,.why-card:hover::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.product-card::after,.category-card::after,.why-card::after{transition:none}}
+@media (forced-colors:active){.eyebrow{color:CanvasText!important;background:none!important}}
+/* Gradient theme: contrast refinements */
+@supports (-webkit-background-clip:text) or (background-clip:text){
+ .eyebrow:not(.light){background:linear-gradient(90deg,#1a5cff 0%,#0a6fa3 100%);-webkit-background-clip:text;background-clip:text}
+ .about-band .eyebrow,.cta-section .eyebrow,.page-banner .eyebrow,.site-footer .eyebrow,.eyebrow.light{background:linear-gradient(90deg,#9fc0ff 0%,#6fd6f2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+ .hero h1 em{background:linear-gradient(95deg,#1a5cff 10%,#0891c7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-block-end:.06em}
+}
+.site-footer{background:linear-gradient(160deg,#06152b 0%,#0b2545 55%,#0f2f63 100%)}

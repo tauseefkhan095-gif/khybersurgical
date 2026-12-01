@@ -10,8 +10,8 @@ index.html          ← default entry (English; remembers the visitor's language
 robots.txt          ← allows search engines (built with INDEXABLE=true)
 vercel.json         ← Vercel settings + security headers (ignored by other hosts)
 .nojekyll           ← needed only by GitHub Pages; harmless elsewhere
-assets/             ← styles.css, app.js, favicon.svg, brand/ (logos), images/ (18 photos), catalogue/ (PDF)
-en/ ar/ fa/ tr/     ← 25 pages per language: home, products, 18 product pages, about, team, FAQ, contact, privacy
+assets/             ← styles.css, app.js, favicon.svg, brand/ (logos), images/ (29 photos), catalogue/ (PDF)
+en/ ar/ fa/ tr/     ← 35 pages per language: home, products, 29 product pages, about, FAQ, contact, privacy
 ```
 
 ## Hosting on your own domain
@@ -40,17 +40,43 @@ page directly — all must load. Then check `/this-page-does-not-exist` shows th
 
 ## Enquiry form → email (FormSubmit)
 
-Every "Request a quote" / "Send enquiry" submission is posted to **formsubmit.co** for the inbox
-configured at build time (`CONTACT_EMAIL`), as a table with name, email, organisation, phone,
-country, product, quantity and message; reply-to is the enquirer's address.
+Every "Request a quote" / "Send enquiry" submission (including the chosen size, gauge or colour) is
+posted to **formsubmit.co** for the inbox set at build time (`CONTACT_EMAIL`, always lower-cased),
+as a table with name, email, organisation, phone, country, product, size / option, quantity and
+message. Reply-to is the enquirer's address.
 
-**One-time activation:** the first submission from the live site (or from the preview file) makes
-FormSubmit send an "Activate form" email to that inbox. Click it once. Until that click, enquiries
-are **not** delivered. Submit a second test afterwards and confirm it arrives.
+### Make it work: one-time activation (required)
 
-If enquiries do not arrive: check Spam, confirm the activation link was clicked, and check the
-browser console for a blocked request to `formsubmit.co` (the Content-Security-Policy in
-`vercel.json` already allows it).
+FormSubmit **drops every enquiry until the inbox owner activates the form**. This is the usual reason
+the form "doesn't send".
+
+1. Deploy the site and open the live URL (not a file opened from your computer).
+2. Send one test enquiry from the Contact page. The site will say the inbox is still being set up.
+3. Open **khybersurgicalindia@gmail.com** and look in **Inbox, Spam and Promotions** for an email from
+   FormSubmit titled "Activate Form" / "Confirm your email". Click **Activate Form**.
+4. Send a second test enquiry. It should now show "Your enquiry has been sent" and arrive in the inbox.
+5. Optional: FormSubmit then emails a random string (alias). Put it in `.env` as
+   `CONTACT_FORM_ID=<that string>` and rebuild, so the email address is no longer visible in the page.
+
+Activation is tied to the site address. Activate again if you move to a new domain.
+
+Until activation, or if anything blocks delivery, the form shows **Send on WhatsApp** and
+**Send by email** buttons with the enquiry already filled in, so no enquiry is lost.
+
+### Still not arriving?
+
+- Check Spam/Promotions and add `noreply@formsubmit.co` to contacts.
+- Open the browser console (F12) on the Contact page: a `This form needs Activation` message means
+  step 3 is still pending; a blocked request means the host is not using the included `vercel.json`
+  (its Content-Security-Policy allows `formsubmit.co`).
+- A page opened straight from disk (`file://`) can never send: FormSubmit rejects pages without a web
+  address. Test on the hosted site.
+
+### Alternative: Web3Forms
+
+If you prefer a provider with a dashboard and a key, create a free access key for the inbox at
+web3forms.com, then set `CONTACT_PROVIDER=web3forms` and `WEB3FORMS_ACCESS_KEY=<key>` in `.env` and
+rebuild. The access key is public by design; it can only send to the inbox it was created for.
 
 ## Search engines
 

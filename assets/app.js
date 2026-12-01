@@ -50,6 +50,41 @@
     const route = path => dirLink(`${up}${locale}/${path}`);
     const normalise = text => String(text).toLocaleLowerCase(locale).normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '').replace(/\u200c/g,' ').trim();
 
+    const productById = id => products.find(p => p.id === id);
+    const variantName = (product, id) => { const v = product?.variants?.find(x => x.id === id); return v ? (v.color && !v.label.includes(v.color) ? `${v.label} · ${v.color}` : v.label) : ''; };
+    // Fill a form's size/option select from the chosen product; the field hides for products with no options.
+    function syncVariantSelect(form, variantId = '') {
+      const select = form?.querySelector('[data-variant-select]');
+      if (!select) return;
+      const product = productById(form.elements.namedItem('product')?.value);
+      select.replaceChildren(new Option(t.variant.any, ''));
+      (product?.variants || []).forEach(v => select.add(new Option(variantName(product, v.id), v.id)));
+      const wrap = select.closest('.variant-field');
+      if (wrap) wrap.hidden = !product?.variants?.length;
+      if (variantId && product?.variants?.some(v => v.id === variantId)) select.value = variantId;
+    }
+    // Product page option picker: native radios; JS only mirrors the choice into the quote and WhatsApp links.
+    const picker = $('[data-variant-picker]');
+    if (picker) {
+      const radios = [...picker.querySelectorAll('input[name="variant"]')];
+      const requested = currentUrl().searchParams.get('variant');
+      const preset = radios.find(r => r.value === requested);
+      if (preset) preset.checked = true;
+      const quote = $('[data-variant-quote]');
+      const wa = $('[data-variant-whatsapp]');
+      const update = () => {
+        const r = radios.find(x => x.checked) || radios[0];
+        if (!r) return;
+        picker.querySelector('[data-variant-name]').textContent = r.dataset.label;
+        picker.querySelector('[data-variant-detail]').textContent = [r.dataset.colour, r.dataset.spec, r.dataset.note].filter(Boolean).join(' · ');
+        if (quote) { quote.dataset.variant = r.value; quote.setAttribute('href', quote.getAttribute('href').replace(/([?&]variant=)[^&#]*/, `$1${encodeURIComponent(r.value)}`)); }
+        if (wa) wa.setAttribute('href', `${wa.getAttribute('href').split('?')[0]}?text=${encodeURIComponent(`${wa.dataset.base} · ${r.dataset.label}`)}`);
+        $$('.variant-table tbody tr').forEach(tr => tr.classList.toggle('is-selected', tr.id === `option-${r.value}`));
+      };
+      radios.forEach(r => on(r, 'change', update));
+      update();
+    }
+
     function saveFormDraft() {
       const form = $('#contact-form');
       if (!form) return;
@@ -184,7 +219,7 @@
         const visible = section.querySelectorAll('[data-product]:not([hidden])').length;
         section.hidden = visible === 0;
         const counter = section.querySelector('[data-category-count]');
-        if (counter) counter.textContent = `${new Intl.NumberFormat(locale).format(visible)} ${t.catalog.count}`;
+        if (counter) counter.textContent = visible===1 && t.variant?.oneProduct ? t.variant.oneProduct : `${new Intl.NumberFormat(locale).format(visible)} ${t.catalog.count}`;
         section.classList.add('is-visible');
       });
       $$('[data-filter]').forEach(button => {
@@ -217,6 +252,8 @@
       const field = key => form.elements.namedItem(key);
       const requestedProduct = currentUrl().searchParams.get('product');
       if (main && products.some(p => p.id === requestedProduct)) field('product').value = requestedProduct;
+      syncVariantSelect(form, main ? currentUrl().searchParams.get('variant') || '' : '');
+      on(field('product'), 'change', () => syncVariantSelect(form));
       if (main) try {
         const draft = JSON.parse(safeStorage.get(storageKey('ks-language-draft'), true) || 'null');
         if (draft && Date.now() - draft.savedAt < 30 * 60 * 1000) {
@@ -224,6 +261,7 @@
             const field = form.elements.namedItem(key);
             if (field && typeof draft[key] === 'string') field.value = draft[key];
           });
+          syncVariantSelect(form, typeof draft.variant === 'string' ? draft.variant : '');
           field('consent').checked = draft.consent === true;
         }
       } catch { /* Ignore an invalid or expired draft. */ }
@@ -276,7 +314,7 @@
         const data = {
           name:String(values.name||'').trim(),email:String(values.email||'').trim(),
           organisation:String(values.organisation||'').trim(),phone:String(values.phone||'').trim(),
-          country:String(values.country||''),product:String(values.product||'general'),
+          country:String(values.country||''),product:String(values.product||'general'),variant:String(values.variant||''),
           quantity:String(values.quantity||'').trim(),message:String(values.message||'').trim(),
           consent:field('consent').checked,website:String(values.website||''),locale,turnstileToken
         };
@@ -293,9 +331,25 @@
           return;
         }
         const formsubmit = config.contactProvider==='formsubmit';
-        if (!config.contactEnabled || (!formsubmit && (window.__KS_PORTABLE || location.protocol==='file:'))) {
-          showResult(t.contact.previewResult); return;
-        }
+        const web3forms = config.contactProvider==='web3forms';
+        const relay = formsubmit || web3forms;
+        const product = productById(data.product);
+        const productName = product?.name || t.common.general;
+        const optionName = variantName(product, data.variant);
+        const countryName = t.contact.countries?.[data.country] || data.country;
+        // Plain-text copy of the enquiry, used for the WhatsApp / email fallback when online delivery is not possible.
+        const summary = [`${t.common.enquire}: ${productName}${optionName?` (${optionName})`:''}`, data.quantity?`${t.contact.quantity}: ${data.quantity}`:'', `${t.contact.country}: ${countryName}`, '', data.message, '', `${data.name} · ${data.email}${data.phone?` · ${data.phone}`:''}${data.organisation?` · ${data.organisation}`:''}`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+        const fallback = text => {
+          showResult(text);
+          const box = document.createElement('div'); box.className = 'form-fallback';
+          const intro = document.createElement('p'); intro.textContent = t.contact.fallbackTitle; box.append(intro);
+          const row = document.createElement('div'); row.className = 'button-row';
+          if (config.contactWhatsapp) { const a = document.createElement('a'); a.className='button button-whatsapp button-small'; a.target='_blank'; a.rel='noopener'; a.href=`https://wa.me/${config.contactWhatsapp}?text=${encodeURIComponent(summary)}`; a.textContent=t.contact.fallbackWhatsapp; row.append(a); }
+          if (config.contactEmail) { const a = document.createElement('a'); a.className='button button-secondary button-small'; a.href=`mailto:${config.contactEmail}?subject=${encodeURIComponent(`Khyber Surgical enquiry: ${productName}${optionName?` (${optionName})`:''}`)}&body=${encodeURIComponent(summary)}`; a.textContent=t.contact.fallbackEmail; row.append(a); }
+          box.append(row); result.append(box);
+        };
+        // A page opened from disk has no web origin, which the relay rejects; the hosted site sends normally.
+        if (!config.contactEnabled || location.protocol==='file:' || (!relay && window.__KS_PORTABLE)) { fallback(t.contact.previewResult); return; }
         if (!formsubmit && !turnstileToken) { showResult(t.contact.securityError); return; }
         if (data.website) { showResult(t.contact.success,true); form.reset(); return; } // Honeypot filled: pretend success, send nothing.
         submit.disabled=true;
@@ -304,39 +358,41 @@
         result.hidden=true;
         try {
           let body;
+          const fields = {
+            name:data.name, email:data.email, Organisation:data.organisation||'-', Phone:data.phone||'-',
+            'Destination country':countryName, Product:productName, 'Size / option':optionName||'-', 'Product ID':data.product+(data.variant?`/${data.variant}`:''),
+            'Approximate quantity':data.quantity||'-', Enquiry:data.message, Language:locale,
+            'Submitted from':window.__KS_PORTABLE?'standalone preview':location.href
+          };
+          const subject = `Khyber Surgical enquiry: ${productName}${optionName?` (${optionName})`:''} — ${data.name}`;
           if (formsubmit) {
             // formsubmit.co AJAX endpoint: the inbox is fixed at build time; the visitor cannot change the recipient.
-            const productName = products.find(p=>p.id===data.product)?.name || t.common.general;
-            const countryName = t.contact.countries?.[data.country] || data.country;
-            body = {
-              _subject:`Khyber Surgical enquiry: ${productName} — ${data.name}`,
-              _template:'table', _captcha:'false', _replyto:data.email,
-              name:data.name, email:data.email, Organisation:data.organisation||'-', Phone:data.phone||'-',
-              'Destination country':countryName, Product:productName, 'Product ID':data.product,
-              'Approximate quantity':data.quantity||'-', Enquiry:data.message, Language:locale,
-              'Submitted from':window.__KS_PORTABLE?'standalone preview':location.href
-            };
+            body = { _subject:subject, _template:'table', _captcha:'false', _replyto:data.email, ...fields };
+          } else if (web3forms) {
+            // Web3Forms public access key (not a secret): it only lets this form send to the inbox it was created for.
+            body = { access_key:config.contactKey, subject, from_name:'Khyber Surgical website', replyto:data.email, ...fields };
           } else body = data;
           const response = await fetch(config.contactEndpoint || '/api/contact',{
             method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),
             signal:AbortSignal.any([signal,AbortSignal.timeout(18000)])
           });
           const payload = await response.json().catch(()=>({}));
-          const accepted = formsubmit ? (response.ok && (payload.success===true||payload.success==='true')) : (response.ok && payload.ok===true && Boolean(payload.id));
+          const accepted = relay ? (response.ok && (payload.success===true||payload.success==='true')) : (response.ok && payload.ok===true && Boolean(payload.id));
           if (!accepted) {
             // Surface the provider's own explanation (e.g. FormSubmit's activation notice) so the problem is visible, not hidden.
-            const detail = formsubmit && typeof payload.message==='string' && payload.message.trim() ? ` (${payload.message.trim()})` : '';
-            const message = response.status===429?t.contact.rateError:
-              payload.code==='security_check'?t.contact.securityError:
-              payload.code==='not_configured'?t.contact.previewResult:t.contact.error+detail;
             console.warn('Enquiry delivery failed', response.status, payload);
+            // FormSubmit answers "This form needs Activation" until the inbox owner clicks its one-time email.
+            const inactive = relay && /activat/i.test(String(payload.message||''));
+            const message = inactive?t.contact.inboxPending:response.status===429?t.contact.rateError:
+              payload.code==='security_check'?t.contact.securityError:
+              payload.code==='not_configured'?t.contact.previewResult:t.contact.error;
             throw new Error(message);
           }
           showResult(t.contact.success,true);
           form.reset();
           if (main) safeStorage.remove(storageKey('ks-language-draft'),true);
         } catch(error) {
-          if (!signal.aborted) { console.warn('Enquiry delivery error', error); showResult(error instanceof Error && error.message.startsWith(t.contact.error) ? error.message : error instanceof Error && [t.contact.rateError,t.contact.securityError,t.contact.previewResult].includes(error.message)?error.message:t.contact.error); }
+          if (!signal.aborted) { console.warn('Enquiry delivery error', error); fallback(error instanceof Error && [t.contact.error,t.contact.inboxPending,t.contact.rateError,t.contact.securityError,t.contact.previewResult].includes(error.message)?error.message:t.contact.error); }
         } finally {
           if (!signal.aborted) {
             submit.disabled=false;submit.querySelector('span').textContent=t.contact.send;
@@ -357,8 +413,10 @@
         quoteOpener = opener;
         const select = $('#q-product');
         if (select && products.some(p => p.id === productId)) select.value = productId;
+        const variantId = opener?.dataset.variant || '';
+        syncVariantSelect($('#quote-form'), variantId);
         const wa = quoteDialog.querySelector('[data-quote-whatsapp]');
-        if (wa) { const base = wa.getAttribute('href').split('?')[0]; const name = products.find(p => p.id === productId)?.name; wa.setAttribute('href', name ? `${base}?text=${encodeURIComponent(`${t.common.enquire}: ${name}`)}` : base); }
+        if (wa) { const base = wa.getAttribute('href').split('?')[0]; const product = productById(productId); const option = variantName(product, variantId); wa.setAttribute('href', product ? `${base}?text=${encodeURIComponent(`${t.common.enquire}: ${product.name}${option?` · ${option}`:''}`)}` : base); }
         quoteDialog.showModal();
         $('#q-name')?.focus({ preventScroll: true });
       };
