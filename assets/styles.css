@@ -651,3 +651,17 @@ html[dir=rtl] .variant-table thead th{letter-spacing:0;font-size:13px}
 html[dir=rtl] .field select{background-position:left 16px center}
 .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a5cff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
 @media (forced-colors:active){.field select{-webkit-appearance:auto;appearance:auto;background-image:none;padding-inline-end:14px!important}}
+/* Compact contact form: one-screen height on desktop */
+.contact-form-card{padding:24px 28px 26px}
+.contact-form-card>h2{display:inline;font-size:22px;margin:0}
+.contact-form-card>.required-note{display:inline;margin:0;margin-inline-start:10px;font-size:13px}
+.contact-form-card>#contact-form,.contact-form-card>form{margin-block-start:16px}
+#contact-form .form-grid{gap:12px 16px}
+#contact-form .field{gap:5px}
+#contact-form .field label{font-size:14px}
+#contact-form .field input,#contact-form .field select{min-height:44px;padding-block:9px}
+#contact-form textarea#message{height:76px;min-height:64px;padding-block:9px}
+#contact-form .field small{font-size:12px}
+#contact-form .consent-label{font-size:14px}
+#contact-form .form-actions .button{min-height:46px;padding-block:10px}
+@media (min-width:1000px){#contact-form .field input,#contact-form .field select,#contact-form textarea{font-size:15px}}
