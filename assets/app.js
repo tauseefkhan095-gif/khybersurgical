@@ -354,7 +354,7 @@
         };
         // A page opened from disk has no web origin, which the relay rejects; the hosted site sends normally.
         if (!config.contactEnabled || location.protocol==='file:' || (!relay && window.__KS_PORTABLE)) { fallback(t.contact.previewResult); return; }
-        if (!formsubmit && !turnstileToken) { showResult(t.contact.securityError); return; }
+        if (!relay && !turnstileToken) { showResult(t.contact.securityError); return; }
         if (data.website) { showResult(t.contact.success,true); form.reset(); return; } // Honeypot filled: pretend success, send nothing.
         submit.disabled=true;
         submit.querySelector('span').textContent=t.contact.sending;
